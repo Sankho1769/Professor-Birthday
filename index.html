@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Professor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&family=Patrick+Hand&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --chalk-white: #eeeeee;
+            --chalk-yellow: #fef08a;
+            --chalk-blue: #bfdbfe;
+            --board-bg: #2d3748;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background-color: #262626;
+            color: var(--chalk-white);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 50%, #3a3a3a 0%, #1a1a1a 100%);
+            padding-bottom: 40px;
+        }
+
+        .chalkboard {
+            background-color: #1a3c34;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E");
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.7);
+            border: 12px solid #5d4037;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .chalk-tray {
+            background: #5d4037;
+            height: 20px;
+            width: 100%;
+            margin-top: -12px;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        
+        .chalk-piece {
+            width: 40px;
+            height: 8px;
+            background: white;
+            border-radius: 2px;
+            position: absolute;
+            top: -4px;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Gloria Hallelujah', cursive;
+        }
+
+        .chalk-text {
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2); 
+        }
+
+        .sticky-note {
+            color: #333;
+            padding: 2rem;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            transform: rotate(-1deg);
+            box-shadow: 3px 3px 15px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+            position: relative;
+            background-color: #fef08a;
+            z-index: 10;
+        }
+        
+        .sticky-note::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background-color: rgba(255,255,255,0.4);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .polaroid {
+            background: white;
+            padding: 1rem 1rem 3rem 1rem;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.4);
+            transform: rotate(3deg);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+            margin: 0 auto;
+            color: #333;
+            text-align: center;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.02);
+            z-index: 20;
+        }
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            filter: sepia(20%);
+            background: #eee;
+        }
+
+        .paperclip {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #aaa;
+            border-radius: 20px;
+            border-bottom: none;
+            transform: rotate(15deg);
+            z-index: 25;
+        }
+
+        .perspective-1000 { perspective: 1000px; }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .flashcard-front {
+            background-color: #2d3748;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+        .flashcard-back {
+            background-color: #fef08a;
+            color: #333;
+            transform: rotateY(180deg);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .lined-paper {
+            background-color: #fdfbf7;
+            background-image: linear-gradient(#e1e1e1 1px, transparent 1px);
+            background-size: 100% 1.5rem;
+            line-height: 1.5rem;
+            padding: 3rem 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            position: relative;
+            transform: rotate(1deg);
+        }
+        .lined-paper::before {
+            content: '';
+            position: absolute;
+            left: 3rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #f8a5c2;
+        }
+        .tape {
+            background-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+            width: 100px;
+            height: 25px;
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            rotate: -2deg;
+            z-index: 20;
+            backdrop-filter: blur(2px);
+        }
+
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            background: #000;
+            color: #0f0;
+            font-family: 'Fira Code', monospace;
+            padding: 8px 0;
+            border-top: 2px solid #333;
+            width: 100%;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        #intro-overlay {
+            background-color: #1a1a1a;
+            background-image: radial-gradient(circle at 50% 50%, #2d3748 0%, #000000 100%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (min-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 14px;
+            }
+            ::-webkit-scrollbar-track {
+                background-color: #262626;
+                border-left: 1px solid #333;
+            }
+            ::-webkit-scrollbar-thumb {
+                background-color: #5d4037; 
+                border-radius: 7px;
+                border: 3px solid #262626; 
+                background-clip: content-box;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background-color: #8d6e63;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div id="intro-overlay" class="fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-1000">
+        <div class="text-center p-8 max-w-lg w-full">
+            <div class="mb-8">
+                <i class="fas fa-graduation-cap text-6xl text-yellow-300 mb-4 animate-bounce"></i>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-['Gloria_Hallelujah'] text-yellow-200 mb-8 leading-relaxed">
+                Who's the Birthday Star?
+            </h1>
+            <input type="text" id="profNameInput" placeholder="e.g. Professor ABC" 
+                   class="w-full bg-white/10 border-b-2 border-yellow-200 text-white text-3xl p-4 mb-10 text-center focus:outline-none focus:bg-white/20 transition-colors duration-300 font-['Patrick_Hand'] placeholder-gray-400" autocomplete="off"
+                   onkeypress="handleKeyPress(event)">
+            
+            <button onclick="startCelebration()" 
+                    class="bg-yellow-600 hover:bg-yellow-500 text-white font-['Patrick_Hand'] text-2xl py-4 px-10 rounded-full shadow-[0_0_20px_rgba(202,138,4,0.5)] transform transition hover:scale-105 active:scale-95 border-2 border-yellow-400">
+                Start Celebration 🚀
+            </button>
+        </div>
+    </div>
+
+    <div id="main-content" class="hidden w-full flex flex-col items-center flex-grow">
+        
+        <div id="scroll-indicator" class="fixed bottom-20 right-8 z-40 hidden md:flex flex-col items-center animate-bounce opacity-0 transition-opacity duration-1000 pointer-events-none">
+            <span class="text-yellow-100/50 text-xs font-mono mb-2">SCROLL</span>
+            <i class="fas fa-chevron-down text-2xl text-yellow-100/50"></i>
+        </div>
+
+        <main class="w-full max-w-6xl chalkboard p-6 md:p-12 mb-8 mx-auto flex-grow flex flex-col items-center">
+            
+            <header class="text-center mb-12 relative w-full reveal">
+                <div class="absolute top-0 left-0 opacity-50 hidden md:block text-5xl rotate-[-15deg]">
+                    <i class="fas fa-database text-white/20"></i>
+                </div>
+                <div class="absolute top-0 right-0 opacity-50 hidden md:block text-5xl rotate-[15deg]">
+                    <i class="fab fa-python text-white/20"></i>
+                </div>
+
+                <h2 class="text-2xl md:text-3xl text-gray-300 mb-2 opacity-80">To my favorite mentor...</h2>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl mb-6 chalk-text tracking-wider">
+                    Happy Birthday <br>
+                    <span id="prof-name-display" class="text-yellow-200">ABC Ma'am</span>
+                </h1>
+                
+                <div class="flex justify-center items-center space-x-2 text-xl md:text-2xl text-blue-200 mt-4">
+                    <span>~ From Your Student ~</span>
+                </div>
+
+                <div class="mt-10 transform hover:scale-105 transition duration-500">
+                    <svg width="160" height="160" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="mx-auto drop-shadow-2xl">
+                        <defs>
+                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        
+                        <ellipse cx="100" cy="170" rx="70" ry="12" fill="#525252" />
+                        <rect x="85" y="170" width="30" height="15" fill="#404040" />
+                        <ellipse cx="100" cy="185" rx="35" ry="6" fill="#303030" />
+
+                        <path d="M40,135 Q40,160 100,160 Q160,160 160,135 L160,105 Q160,130 100,130 Q40,130 40,105 Z" fill="#a78bfa" stroke="#fff" stroke-width="2" stroke-dasharray="5,2"/> 
+                        <ellipse cx="100" cy="105" rx="60" ry="25" fill="#8b5cf6" /> 
+
+                        <path d="M55,100 Q55,120 100,120 Q145,120 145,100 L145,70 Q145,90 100,90 Q55,90 55,70 Z" fill="#f472b6" stroke="#fff" stroke-width="2" /> 
+                        
+                        <path d="M55,70 Q55,50 100,50 Q145,50 145,70 Q135,80 125,70 Q115,80 100,70 Q85,80 75,70 Q65,80 55,70 Z" fill="#fbcfe8" />
+                        
+                        <rect x="96" y="35" width="8" height="35" fill="#fcd34d" stroke="#fff" stroke-width="1"/>
+                        
+                        <path d="M100,35 Q105,25 100,10 Q95,25 100,35" fill="#ef4444" filter="url(#glow)">
+                            <animate attributeName="d" values="M100,35 Q105,25 100,10 Q95,25 100,35; M100,35 Q108,25 100,5 Q92,25 100,35; M100,35 Q105,25 100,10 Q95,25 100,35" dur="0.8s" repeatCount="indefinite" />
+                            <animate attributeName="fill" values="#ef4444;#f59e0b;#ef4444" dur="0.4s" repeatCount="indefinite" />
+                        </path>
+                    </svg>
+                </div>
+            </header>
+
+            <div class="reveal border-2 border-dashed border-white/20 p-6 rounded-lg max-w-3xl mx-auto mb-16 text-center rotate-1 transform w-full">
+                <p class="text-2xl md:text-3xl italic text-gray-300">
+                    Happy birthday to a teacher who brings out the best in every student.
+                </p>
+                <p class="text-right mt-4 text-gray-400">- Shubham</p>
+            </div>
+
+            <section class="reveal w-full max-w-3xl mb-16 px-4">
+                <div class="bg-gray-900 rounded-lg shadow-xl overflow-hidden border border-gray-700 font-mono text-sm md:text-base" style="font-family: 'Fira Code', monospace;">
+                    <div class="bg-gray-800 px-4 py-2 flex items-center space-x-2 border-b border-gray-700">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="ml-2 text-gray-400 text-xs">birthday_script.py</span>
+                    </div>
+                    <div class="p-6 text-green-400 leading-relaxed">
+                        <p><span class="text-purple-400">def</span> <span class="text-yellow-300">celebrate</span>(person):</p>
+                        <p class="pl-8"><span class="text-blue-300">joy_level</span> = <span class="text-purple-400">float</span>(<span class="text-green-300">'inf'</span>)</p>
+                        <p class="pl-8"><span class="text-purple-400">print</span>(f<span class="text-green-300">"Happy Birthday {person}"</span>)</p>
+                        <p class="pl-8"><span class="text-purple-400">return</span> joy_level</p>
+                        <br>
+                        <div class="flex">
+                            <span class="mr-2 text-gray-500">$</span>
+                            <span id="typewriter" class="text-white"></span><span class="cursor-blink bg-white w-2 h-5 inline-block ml-1 align-middle"></span>
+                        </div>
+                        <div id="terminal-output" class="mt-2 hidden">
+                            <p id="terminal-msg" class="text-white">Happy Birthday Professor ABC Ma'am</p>
+                            <p class="text-gray-500 mt-1">Process finished with exit code 0 (Success)</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="reveal w-full max-w-4xl mb-16">
+                <h3 class="text-3xl text-center mb-8 text-white/90 border-b border-white/10 pb-2 inline-block mx-auto">Pop Quiz: Fun Facts</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-48">
+                    
+                    <div class="perspective-1000 h-full" onclick="flipCard(this)">
+                        <div class="flashcard-inner h-full">
+                            <div class="flashcard-front">
+                                <div>
+                                    <i class="fab fa-python text-3xl mb-2 text-yellow-200 block"></i>
+                                    <span class="text-xl font-mono">import mood</span>
+                                </div>
+                            </div>
+                            <div class="flashcard-back font-mono text-sm">
+                                while True:<br>
+                                &nbsp;&nbsp;celebrate()
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective-1000 h-full" onclick="flipCard(this)">
+                        <div class="flashcard-inner h-full">
+                            <div class="flashcard-front">
+                                <div>
+                                    <i class="fas fa-database text-3xl mb-2 text-yellow-200 block"></i>
+                                    <span class="text-xl font-mono">SELECT * FROM...</span>
+                                </div>
+                            </div>
+                            <div class="flashcard-back font-mono text-sm">
+                                ...professors<br>
+                                WHERE rating = 'BEST'
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective-1000 h-full" onclick="flipCard(this)">
+                        <div class="flashcard-inner h-full">
+                            <div class="flashcard-front">
+                                <div>
+                                    <i class="fas fa-key text-3xl mb-2 text-yellow-200 block"></i>
+                                    <span class="text-xl">Primary Key?</span>
+                                </div>
+                            </div>
+                            <div class="flashcard-back">
+                                Your Unique Teaching Style 🔑
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <p class="text-center text-gray-400 text-sm mt-4">(Click cards to flip)</p>
+            </section>
+
+            <section class="reveal w-full max-w-4xl mb-16 text-center">
+                <h3 class="text-2xl mb-6 text-white/90 border-b border-white/10 pb-2 inline-block">Classroom Metrics</h3>
+                <div class="flex justify-center items-end space-x-8 h-56 border-l-2 border-b-2 border-white/30 p-4 w-11/12 md:w-3/4 mx-auto relative mt-4">
+                    <div class="absolute -left-16 top-1/2 -rotate-90 text-sm text-gray-300 font-sans tracking-widest">UNDERSTANDING</div>
+                    
+                    <div class="w-16 bg-blue-400/10 border-2 border-blue-300/50 rounded-t-sm h-1/4 relative group transition-all duration-500 hover:h-1/3 hover:bg-blue-400/20">
+                        <div class="absolute -top-8 w-full text-center text-blue-200 opacity-0 group-hover:opacity-100 transition">25%</div>
+                        <span class="absolute -bottom-12 left-0 w-full text-sm text-gray-300 leading-tight">Before<br>Class</span>
+                    </div>
+                    
+                    <div class="w-16 bg-yellow-400/20 border-2 border-yellow-300 rounded-t-sm h-full relative group shadow-[0_0_15px_rgba(253,224,71,0.2)]">
+                        <div class="absolute -top-8 w-full text-center text-yellow-200 font-bold">100%</div>
+                        <span class="absolute -bottom-12 left-0 w-full text-sm text-yellow-200 font-bold leading-tight">Your<br>Lecture</span>
+                        <i class="fas fa-star text-yellow-200 absolute -top-12 left-1/2 -translate-x-1/2 animate-bounce"></i>
+                    </div>
+                    
+                    <div class="w-16 bg-red-400/10 border-2 border-red-300/50 rounded-t-sm h-1/2 relative group transition-all duration-500 hover:h-3/5 hover:bg-red-400/20">
+                        <div class="absolute -top-8 w-full text-center text-red-200 opacity-0 group-hover:opacity-100 transition">50%</div>
+                        <span class="absolute -bottom-12 left-0 w-full text-sm text-gray-300 leading-tight">During<br>Exam</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="reveal w-full max-w-3xl mb-16 relative">
+                <div class="lined-paper text-gray-800 font-handwriting text-lg md:text-xl transform rotate-1 hover:rotate-0 transition duration-300">
+                    <div class="tape"></div>
+                    <h3 class="text-2xl font-bold text-center mb-6 font-serif text-gray-900 border-b-2 border-gray-300 pb-2 mx-6 md:mx-10">Syllabus: The Year Ahead</h3>
+                    <ul class="list-none pl-4 md:pl-12 space-y-4">
+                        <li class="flex flex-col md:flex-row md:items-start">
+                            <span class="font-bold mr-2 w-24 text-indigo-700">MGT-101:</span> 
+                            <span>Advanced Relaxation Algorithms (Optimizing the 'Nap' Variable)</span>
+                        </li>
+                        <li class="flex flex-col md:flex-row md:items-start">
+                            <span class="font-bold mr-2 w-24 text-indigo-700">DB-600:</span> 
+                            <span>High Availability Cake Systems (`WHERE calories IS NULL`)</span>
+                        </li>
+                        <li class="flex flex-col md:flex-row md:items-start">
+                            <span class="font-bold mr-2 w-24 text-indigo-700">PY-700:</span> 
+                            <span class="font-mono text-sm md:text-base bg-gray-100 px-1 rounded text-red-600">try: celebrate() except Work: pass</span>
+                        </li>
+                        <li class="flex flex-col md:flex-row md:items-start">
+                            <span class="font-bold mr-2 w-24 text-indigo-700">SYS-200:</span> 
+                            <span>Joy Deployment Protocol (Status: 200 OK, Latency: 0ms)</span>
+                        </li>
+                    </ul>
+                    <div class="mt-8 text-right font-cursive text-red-600 transform -rotate-6 text-2xl font-bold">
+                        Grade: A+ (Approved)
+                    </div>
+                </div>
+            </section>
+
+            <div class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 w-full items-center">
+                
+                <div class="relative">
+                    <div class="polaroid">
+                        <div class="paperclip"></div>
+                         <div style="height: 250px; background: #eee; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                            <i class="fas fa-user-tie text-6xl text-gray-400"></i>
+                         </div>
+                        <p class="font-bold font-serif text-lg">Best Mentor Ever</p>
+                    </div>
+                </div>
+
+                <div class="sticky-note">
+                    <h3 class="font-bold text-2xl mb-4 text-gray-800 border-b border-gray-400/30 pb-2">Dear Professor,</h3>
+                    <p class="mb-4 text-gray-800 leading-relaxed text-xl">
+                        Wishing you a fantastic birthday. Thank you for demystifying complex queries and making Python code actually make sense. Your classes are always the highlight of week.
+                    </p>
+                    <p class="mb-6 text-gray-800 leading-relaxed text-xl">
+                        May your day have zero runtime errors and infinite joy.
+                    </p>
+                    <div class="text-right">
+                        <p class="font-bold text-xl text-gray-900 font-cursive transform -rotate-2 inline-block border-b-2 border-gray-800">
+                            Sincerely, <br>
+                            Shubham
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <div class="max-w-6xl mx-auto w-full relative">
+            <div class="chalk-tray">
+                <div class="chalk-piece" style="left: 10%; background: #fff;"></div>
+                <div class="chalk-piece" style="left: 12%; background: #fef08a; top: -2px; transform: rotate(5deg);"></div>
+                <div class="chalk-piece" style="left: 80%; background: #bfdbfe;"></div>
+                <div class="absolute -top-6 left-[85%] w-16 h-8 bg-gray-800 border-b-4 border-gray-600 rounded shadow-lg transform rotate-3"></div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-gray-500 text-sm mb-8">
+            <p> <i class="fas fa-heart text-red-400"></i></p>
+        </footer>
+
+        <div class="marquee-container fixed bottom-0 left-0 z-50">
+            <div id="server-log" class="marquee-content text-sm md:text-base">
+                <span class="mx-4">[SYSTEM]: Starting Birthday Protocol...</span>
+                <span class="mx-4 text-blue-400">[INFO]: Joy level set to MAX...</span>
+                <span class="mx-4 text-yellow-400">[DB]: SELECT * FROM wishes WHERE recipient='Professor' ORDER BY love DESC</span>
+                <span class="mx-4 text-purple-400">[PYTHON]: import celebration; celebration.start()...</span>
+                <span class="mx-4 text-green-400">[STATUS]: 0 Bugs Found...</span>
+                <span class="mx-4">[SERVER]: Uptime 100%...</span>
+                <span class="mx-4 text-pink-400">[LOG]: Best Professor Detected...</span>
+                <span class="mx-4 text-red-400">[WARNING]: High levels of Cake detected...</span>
+            </div>
+        </div>
+    
+    </div> 
+
+    <canvas id="confettiCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <script>
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') startCelebration();
+        }
+
+        function startCelebration() {
+            const inputName = document.getElementById('profNameInput').value.trim();
+            const profName = (inputName || "ABC ") + " Ma'am";
+
+            document.getElementById('prof-name-display').innerText = profName;
+            document.getElementById('terminal-msg').innerText = `Happy Birthday ${profName}.`;
+            
+            document.getElementById('main-content').classList.remove('hidden');
+
+            const overlay = document.getElementById('intro-overlay');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+
+            setTimeout(() => {
+                typeWriter();
+                initConfetti();
+                initScrollAnimations();
+                
+                const indicator = document.getElementById('scroll-indicator');
+                if(indicator) indicator.classList.remove('opacity-0');
+            }, 500);
+        }
+
+        function flipCard(card) {
+            const inner = card.querySelector('.flashcard-inner');
+            inner.classList.toggle('is-flipped');
+        }
+
+        const textToType = 'python3 birthday_script.py';
+        const typeWriterElement = document.getElementById('typewriter');
+        const outputElement = document.getElementById('terminal-output');
+        let i = 0;
+
+        function typeWriter() {
+            if (i < textToType.length) {
+                typeWriterElement.innerHTML += textToType.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100); 
+            } else {
+                setTimeout(() => {
+                    outputElement.classList.remove('hidden');
+                }, 500);
+            }
+        }
+
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+        const symbols = ['SELECT', 'FROM', 'def', 'return', '{}', 'SQL', 'py', 'JOIN', '★', '🎂'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : -20;
+                this.size = Math.random() * 14 + 10; 
+                this.speedY = Math.random() * 1.5 + 0.5; 
+                this.speedX = Math.random() * 2 - 1;
+                
+                const colors = ['rgba(255,255,255,0.3)', 'rgba(254,240,138,0.4)', 'rgba(191,219,254,0.4)', 'rgba(251,207,232,0.4)'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+                this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y * 0.05) * 0.5;
+                this.rotation += this.rotationSpeed;
+                
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.font = `${this.size}px 'Patrick Hand'`;
+                ctx.fillText(this.symbol, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function initConfetti() {
+            particles = [];
+            for(let i=0; i<60; i++) {
+                particles.push(new Particle(true));
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for(let i=0; i<particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.15, 
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            const elements = document.querySelectorAll('.reveal');
+            elements.forEach(el => observer.observe(el));
+        }
+
+        window.addEventListener('scroll', () => {
+            const indicator = document.getElementById('scroll-indicator');
+            if(indicator) {
+                if(window.scrollY > 100) {
+                    indicator.classList.add('opacity-0');
+                } else {
+                    indicator.classList.remove('opacity-0');
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
